@@ -1,16 +1,24 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { GALLERY_CATEGORIES } from '../lib/gallery';
 
 const title = 'Admin Konten';
 ---
 
 <BaseLayout title={title} activePage="admin" bgTheme="beranda" noindex={true}>
+  <section class="page-banner">
+    <div class="container">
+      <span class="banner-badge">Panel Admin</span>
+      <h1 class="page-header-title">Admin Konten Desa</h1>
+      <p class="page-header-subtitle">
+        Kelola berita, aparatur, agenda, dan galeri foto. Perubahan langsung tampil di halaman
+        publik.
+      </p>
+    </div>
+  </section>
+
   <section class="content-section">
     <div class="admin-shell">
-      <h1>Admin Konten Desa</h1>
-      <p class="admin-subtitle">
-        Kelola berita, aparatur, dan agenda. Perubahan langsung tampil di halaman publik.
-      </p>
 
       <!-- LOGIN -->
       <div class="admin-card" id="adminLoginCard">
@@ -34,23 +42,7 @@ const title = 'Admin Konten';
 
       <!-- DASHBOARD -->
       <div id="adminDashboard" class="admin-hidden">
-        <div class="admin-card">
-          <div class="admin-tabs" id="adminTabs">
-            <button class="admin-tab active" data-type="articles" type="button">Berita</button>
-            <button class="admin-tab" data-type="officials" type="button">Aparatur</button>
-            <button class="admin-tab" data-type="events" type="button">Agenda</button>
-          </div>
-          <div class="admin-actions" style="margin-top: 0;">
-            <button class="admin-btn admin-btn-ghost" id="adminReloadBtn" type="button">
-              Muat Ulang Data
-            </button>
-            <button class="admin-btn admin-btn-secondary" id="adminLogoutBtn" type="button">
-              Keluar
-            </button>
-          </div>
-        </div>
-
-        <div class="admin-card">
+        <div class="admin-card" id="adminFormCard">
           <h2 id="adminFormTitle">Tambah Berita</h2>
           <form id="adminContentForm">
             <!-- ARTICLES -->
@@ -87,6 +79,23 @@ const title = 'Admin Konten';
               <label class="admin-label">Ringkasan</label>
               <textarea class="admin-textarea" name="excerpt" maxlength="2000" required></textarea>
 
+              <label class="admin-label">Foto Sampul (opsional)</label>
+              <div class="admin-image-field" data-image-field data-scope="articles">
+                <input type="hidden" name="image" />
+                <div class="admin-dropzone" data-dropzone tabindex="0" role="button">
+                  <strong>Tarik foto sampul ke sini</strong>
+                  <span>atau klik untuk memilih. JPG/PNG/WebP, otomatis dikompresi.</span>
+                  <img class="admin-dropzone-preview" data-preview alt="" hidden />
+                </div>
+                <input type="file" accept="image/jpeg,image/png,image/webp" hidden data-file-input />
+                <div class="admin-image-actions">
+                  <button class="admin-btn admin-btn-ghost" type="button" data-image-clear>
+                    Hapus foto
+                  </button>
+                  <span class="admin-image-status" data-image-status></span>
+                </div>
+              </div>
+
               <label class="admin-label">Filter Grup (halaman Informasi)</label>
               <div class="admin-check-group">
                 <label class="admin-check-row" style="margin-top: 0;">
@@ -121,23 +130,49 @@ const title = 'Admin Konten';
                   <input class="admin-input" type="text" name="role" maxlength="100" />
                 </div>
                 <div>
-                  <label class="admin-label">Tier (1-6)</label>
-                  <input
-                    class="admin-input"
-                    type="number"
-                    name="tier"
-                    min="1"
-                    max="6"
-                    step="1"
-                  />
+                  <label class="admin-label">Posisi di Bagan Organisasi</label>
+                  <select class="admin-select" name="position">
+                    <option value="">-- Pilih posisi --</option>
+                    <option value="kades">Kepala Desa</option>
+                    <option value="sekdes">Sekretaris Desa</option>
+                    <option value="kasiPemerintahan">Kasi Pemerintahan</option>
+                    <option value="kasiKesejahteraan">Kasi Kesejahteraan</option>
+                    <option value="kasiPelayanan">Kasi Pelayanan</option>
+                    <option value="kaurTu">Kaur Tata Usaha</option>
+                    <option value="kaurKeuangan">Kaur Keuangan</option>
+                    <option value="kaurPerencanaan">Kaur Perencanaan</option>
+                    <option value="kadus">Kepala Dusun</option>
+                    <option value="staff">Staff Administrasi Desa</option>
+                  </select>
                 </div>
                 <div>
-                  <label class="admin-label">Unit / Dusun (opsional)</label>
-                  <input class="admin-input" type="text" name="unit" maxlength="100" />
+                  <label class="admin-label">Dusun (wajib untuk Kepala Dusun)</label>
+                  <select class="admin-select" name="unit">
+                    <option value="">- Tanpa Dusun -</option>
+                    <option value="Dusun Dawuhan">Dusun Dawuhan</option>
+                    <option value="Dusun Balong">Dusun Balong</option>
+                    <option value="Dusun Mergosingo">Dusun Mergosingo</option>
+                    <option value="Dusun Wonoayu">Dusun Wonoayu</option>
+                    <option value="Dusun Tamanayu">Dusun Tamanayu</option>
+                  </select>
                 </div>
                 <div>
-                  <label class="admin-label">Foto (path, mis. /foto/kades.svg)</label>
-                  <input class="admin-input" type="text" name="photo" maxlength="300" />
+                  <label class="admin-label">Foto</label>
+                  <div class="admin-image-field" data-image-field data-scope="officials">
+                    <input type="hidden" name="photo" />
+                    <div class="admin-dropzone admin-dropzone-compact" data-dropzone tabindex="0" role="button">
+                      <strong>Tarik foto ke sini</strong>
+                      <span>atau klik untuk memilih.</span>
+                      <img class="admin-dropzone-preview" data-preview alt="" hidden />
+                    </div>
+                    <input type="file" accept="image/jpeg,image/png,image/webp" hidden data-file-input />
+                    <div class="admin-image-actions">
+                      <button class="admin-btn admin-btn-ghost" type="button" data-image-clear>
+                        Hapus foto
+                      </button>
+                      <span class="admin-image-status" data-image-status></span>
+                    </div>
+                  </div>
                 </div>
                 <div>
                   <label class="admin-label">Urutan</label>
@@ -193,7 +228,7 @@ const title = 'Admin Konten';
           <div class="admin-status" id="adminFormStatus"></div>
         </div>
 
-        <div class="admin-card">
+        <div class="admin-card" id="adminListCard">
           <h2 id="adminListTitle">Daftar Berita</h2>
           <div class="admin-table-wrap">
             <table class="admin-table">
@@ -202,6 +237,169 @@ const title = 'Admin Konten';
             </table>
           </div>
           <div class="admin-status" id="adminListStatus"></div>
+        </div>
+
+        <div class="admin-card admin-hidden" id="adminGalleryCard">
+          <h2>Galeri Foto</h2>
+          <p class="admin-hint">
+            Unggahan baru otomatis dikompresi dan disimpan sebagai <strong>draft</strong>. Foto
+            baru tampil di halaman Galeri setelah kategori diisi dan status terbit diaktifkan.
+          </p>
+
+          <div class="admin-quota">
+            <div class="admin-quota-bar"><span id="adminQuotaFill"></span></div>
+            <p class="admin-quota-text" id="adminQuotaText">Memuat kapasitas penyimpanan...</p>
+          </div>
+
+          <div class="admin-dropzone admin-dropzone-wide" id="galleryDropzone" tabindex="0" role="button">
+            <strong>Tarik &amp; lepas foto ke sini</strong>
+            <span>atau klik untuk memilih beberapa foto sekaligus. JPG/PNG/WebP, otomatis dikompresi.</span>
+            <input
+              type="file"
+              id="galleryFileInput"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              hidden
+            />
+          </div>
+          <div class="admin-upload-list" id="galleryUploadList" aria-live="polite"></div>
+          <div class="admin-status" id="galleryUploadStatus"></div>
+
+          <div class="admin-gallery-toolbar">
+            <div class="admin-pills" id="galleryStatusPills">
+              <button class="admin-pill active" data-status="all" type="button">Semua</button>
+              <button class="admin-pill" data-status="draft" type="button">Draft</button>
+              <button class="admin-pill" data-status="published" type="button">Terbit</button>
+            </div>
+            <select class="admin-select admin-gallery-category" id="galleryCategoryFilter">
+              <option value="">Semua kategori</option>
+              {GALLERY_CATEGORIES.map((category) => (
+                <option value={category}>{category}</option>
+              ))}
+            </select>
+            <input
+              class="admin-input admin-gallery-search"
+              type="search"
+              id="gallerySearch"
+              placeholder="Cari judul foto..."
+            />
+            <select class="admin-select admin-gallery-sort" id="gallerySort" aria-label="Urutkan foto berdasarkan waktu unggah">
+              <option value="newest" selected>Terbaru ke Terlama</option>
+              <option value="oldest">Terlama ke Terbaru</option>
+              <option value="custom">Urutan Kustom</option>
+            </select>
+          </div>
+
+          <p class="admin-draft-note" id="galleryDraftNote" hidden>
+            <button type="button" class="admin-draft-link" id="galleryDraftNoteBtn">
+              <span id="galleryDraftCount">0</span> draft menunggu kurasi — klik untuk melihat
+            </button>
+          </p>
+
+          <div class="admin-gallery-grid" id="galleryGrid"></div>
+          <p class="admin-gallery-empty" id="galleryEmptyState" hidden>Belum ada foto yang cocok dengan filter.</p>
+
+          <div class="admin-bulk-bar" id="galleryBulkBar" hidden>
+            <span class="admin-bulk-count"><strong id="galleryBulkCount">0</strong> foto dipilih</span>
+            <select class="admin-select admin-bulk-category" id="galleryBulkCategory">
+              <option value="">Terapkan kategori...</option>
+              {GALLERY_CATEGORIES.map((category) => (
+                <option value={category}>{category}</option>
+              ))}
+            </select>
+            <button class="admin-btn admin-btn-ghost" type="button" id="galleryBulkApplyCategory">
+              Terapkan
+            </button>
+            <button class="admin-btn admin-btn-primary" type="button" id="galleryBulkPublish">
+              Terbitkan
+            </button>
+            <button class="admin-btn admin-btn-danger" type="button" id="galleryBulkDelete">
+              Hapus
+            </button>
+            <button class="admin-btn admin-btn-ghost" type="button" id="galleryBulkClear">
+              Batal pilih
+            </button>
+          </div>
+
+          <div class="admin-status" id="galleryListStatus"></div>
+        </div>
+
+        <!-- MODAL EDIT GALERI -->
+        <div class="admin-modal-backdrop admin-hidden" id="galleryEditModal">
+          <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="adminGalleryFormTitle">
+            <div class="admin-modal-head">
+              <h3 id="adminGalleryFormTitle">Edit Foto</h3>
+              <button class="admin-modal-close" type="button" id="galleryModalClose" aria-label="Tutup">
+                &times;
+              </button>
+            </div>
+            <img class="admin-modal-preview" id="galleryModalPreview" alt="" hidden />
+            <form id="adminGalleryForm">
+              <div class="admin-grid-2">
+                <div>
+                  <label class="admin-label">Judul</label>
+                  <input class="admin-input" type="text" name="gallery_title" maxlength="200" required />
+                </div>
+                <div>
+                  <label class="admin-label">Kategori</label>
+                  <select class="admin-select" name="gallery_category">
+                    <option value="">Belum ditentukan</option>
+                    {GALLERY_CATEGORIES.map((category) => (
+                      <option value={category}>{category}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label class="admin-label">Tanggal Kegiatan</label>
+                  <input class="admin-input" type="date" name="gallery_taken_at" />
+                </div>
+                <div>
+                  <label class="admin-label">Urutan</label>
+                  <input
+                    class="admin-input"
+                    type="number"
+                    name="gallery_sort_order"
+                    min="0"
+                    max="9999"
+                    step="1"
+                    value="0"
+                  />
+                </div>
+              </div>
+              <label class="admin-label">Deskripsi</label>
+              <textarea
+                class="admin-textarea"
+                name="gallery_description"
+                maxlength="1000"
+              ></textarea>
+              <label class="admin-check-row">
+                <input type="checkbox" name="gallery_published" />
+                Terbitkan foto ini
+              </label>
+              <div class="admin-actions">
+                <button class="admin-btn admin-btn-primary" type="submit" id="gallerySaveBtn">
+                  Simpan
+                </button>
+                <button class="admin-btn admin-btn-secondary" type="button" id="galleryCancelBtn">
+                  Batal
+                </button>
+              </div>
+              <div class="admin-status" id="galleryFormStatus"></div>
+            </form>
+          </div>
+        </div>
+
+        <!-- MODAL KONFIRMASI AKSI -->
+        <div class="admin-modal-backdrop admin-hidden" id="adminConfirmModal">
+          <div class="admin-modal admin-confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="adminConfirmTitle" aria-describedby="adminConfirmText">
+            <div class="admin-confirm-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <h3 id="adminConfirmTitle">Konfirmasi</h3>
+            <p id="adminConfirmText" class="admin-confirm-text"></p>
+            <div class="admin-actions admin-confirm-actions">
+              <button class="admin-btn admin-btn-danger" type="button" id="adminConfirmOk">Ya, lanjut</button>
+              <button class="admin-btn admin-btn-secondary" type="button" id="adminConfirmCancel">Batal</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

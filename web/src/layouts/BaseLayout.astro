@@ -1,21 +1,51 @@
 ---
+import { BACKGROUND_PHOTOS, backgroundPhotoUrl, backgroundStartIndex } from '../lib/backgrounds';
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_OG_IMAGE,
+  GOOGLE_SITE_VERIFICATION,
+  SITE_NAME,
+  SITE_URL,
+  absoluteUrl,
+  organizationJsonLd,
+} from '../lib/seo';
+
 interface Props {
   title: string;
   activePage: string;
   bgTheme?: string;
   noindex?: boolean;
+  description?: string;
+  ogImage?: string;
+  fullTitle?: boolean;
 }
 
-const { title, activePage, bgTheme = activePage, noindex = false } = Astro.props;
+const {
+  title,
+  activePage,
+  bgTheme = activePage,
+  noindex = false,
+  description = DEFAULT_DESCRIPTION,
+  ogImage = DEFAULT_OG_IMAGE,
+  fullTitle = false,
+} = Astro.props;
+
+const pageTitle = fullTitle ? title : `${title} - DESA JATIREJOYOSO`;
+const canonical = new URL(Astro.url.pathname, SITE_URL).href;
+const ogImageUrl = absoluteUrl(ogImage);
+const jsonLd = organizationJsonLd();
 
 const navItems = [
-  { page: 'beranda', href: '/', label: 'Beranda', icon: 'fa-house' },
   { page: 'profil', href: '/profil', label: 'Profil', icon: 'fa-id-card' },
   { page: 'informasi', href: '/informasi', label: 'Informasi', icon: 'fa-newspaper' },
+  { page: 'galeri', href: '/galeri', label: 'Galeri', icon: 'fa-images' },
+  { page: 'agenda', href: '/agenda', label: 'Agenda', icon: 'fa-calendar-days' },
   { page: 'statistik', href: '/statistik', label: 'Statistik', icon: 'fa-chart-pie' },
   { page: 'layanan', href: '/layanan', label: 'Layanan', icon: 'fa-hand-holding-hand' },
   { page: 'kontak', href: '/kontak', label: 'Kontak', icon: 'fa-headset' },
 ];
+
+const startSlide = backgroundStartIndex(activePage);
 ---
 
 <!doctype html>
@@ -23,8 +53,26 @@ const navItems = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <title>{title} - DESA JATIREJOYOSO</title>
+    {GOOGLE_SITE_VERIFICATION && (
+      <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION} />
+    )}
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+    <link rel="canonical" href={canonical} />
+    <title>{pageTitle}</title>
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
     <link rel="shortcut icon" href="/images/logo-desa.jpeg" type="image/jpeg" />
     <link rel="apple-touch-icon" href="/images/logo-desa.jpeg" />
@@ -45,10 +93,16 @@ const navItems = [
     <link rel="stylesheet" href="/css/app.css" />
   </head>
   <body data-page={activePage} data-bg-theme={bgTheme}>
-    <div class="bg-scene-container" id="bgSceneContainer">
-      <div class="bg-slide active" style="background-image: url('/images/bg-desa-1.svg');"></div>
-      <div class="bg-slide" style="background-image: url('/images/bg-desa-2.svg');"></div>
-      <div class="bg-slide" style="background-image: url('/images/bg-desa-3.svg');"></div>
+    <div class="bg-scene-container" id="bgSceneContainer" aria-hidden="true">
+      {
+        BACKGROUND_PHOTOS.map((photo, index) => (
+          <div
+            class:list={['bg-slide', { active: index === startSlide }]}
+            data-bg={backgroundPhotoUrl(photo)}
+            style={index === startSlide ? `background-image: url('${backgroundPhotoUrl(photo)}');` : undefined}
+          />
+        ))
+      }
       <div class="bg-overlay"></div>
     </div>
 
@@ -75,20 +129,54 @@ const navItems = [
         </button>
 
         <nav class="main-nav" id="mainNav">
-          <ul class="nav-list">
-            {
-              navItems.map((item) => (
+          {
+            activePage === 'admin' ? (
+              <ul class:list={['nav-list', 'admin-hidden']} id="adminTabs">
                 <li class="nav-item">
-                  <a
-                    href={item.href}
-                    class:list={['nav-link', { active: activePage === item.page }]}
-                  >
-                    <i class:list={['fa-solid', item.icon]} /> {item.label}
-                  </a>
+                  <button class="admin-tab nav-link active" data-type="articles" type="button">
+                    <i class="fa-solid fa-newspaper" /> Berita
+                  </button>
                 </li>
-              ))
-            }
-          </ul>
+                <li class="nav-item">
+                  <button class="admin-tab nav-link" data-type="officials" type="button">
+                    <i class="fa-solid fa-user-tie" /> Aparatur
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button class="admin-tab nav-link" data-type="events" type="button">
+                    <i class="fa-solid fa-calendar-days" /> Agenda
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button class="admin-tab nav-link" data-type="gallery" type="button">
+                    <i class="fa-solid fa-images" /> Galeri
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button
+                    class="nav-link admin-logout-link"
+                    id="adminLogoutBtn"
+                    type="button"
+                  >
+                    <i class="fa-solid fa-right-from-bracket" /> Keluar
+                  </button>
+                </li>
+              </ul>
+            ) : (
+              <ul class="nav-list">
+                {navItems.map((item) => (
+                  <li class="nav-item">
+                    <a
+                      href={item.href}
+                      class:list={['nav-link', { active: activePage === item.page }]}
+                    >
+                      <i class:list={['fa-solid', item.icon]} /> {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
         </nav>
       </div>
     </header>
@@ -115,33 +203,11 @@ const navItems = [
             Website Resmi Pemerintah Desa Jatirejoyoso sebagai sarana transparansi publik, publikasi
             informasi, dan pelayanan masyarakat yang terintegrasi.
           </p>
-          <div class="social-links">
-            <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook"
-              ><i class="fa-brands fa-facebook"></i></a
-            >
-            <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram"
-              ><i class="fa-brands fa-instagram"></i></a
-            >
-            <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube"
-              ><i class="fa-brands fa-youtube"></i></a
-            >
-            <a
-              href="https://wa.me/6282221696497?text=Halo%20Admin%20Desa%20Jatirejoyoso..."
-              target="_blank"
-              rel="noopener"
-              aria-label="WhatsApp Admin"
-              title="Hubungi WA Admin Vio Lita Dewi Islamia"
-              ><i class="fa-brands fa-whatsapp"></i></a
-            >
-          </div>
         </div>
 
         <div class="footer-col">
           <h4>Navigasi Utama</h4>
           <ul class="footer-links">
-            <li>
-              <a href="/"><i class="fa-solid fa-chevron-right"></i> Beranda</a>
-            </li>
             <li>
               <a href="/profil"
                 ><i class="fa-solid fa-chevron-right"></i> Profil & Struktur Organisasi</a
@@ -149,7 +215,17 @@ const navItems = [
             </li>
             <li>
               <a href="/informasi"
-                ><i class="fa-solid fa-chevron-right"></i> Informasi & Kalender Acara</a
+                ><i class="fa-solid fa-chevron-right"></i> Informasi & Berita Desa</a
+              >
+            </li>
+            <li>
+              <a href="/galeri"
+                ><i class="fa-solid fa-chevron-right"></i> Galeri Foto Kegiatan</a
+              >
+            </li>
+            <li>
+              <a href="/agenda"
+                ><i class="fa-solid fa-chevron-right"></i> Agenda & Kalender Acara</a
               >
             </li>
             <li>
@@ -232,15 +308,18 @@ const navItems = [
           <img id="lightboxImg" src="" alt="Peta Desa Jatirejoyoso Resolusi Tinggi" />
         </div>
         <div class="lightbox-caption">
-          Gunakan cubit (pinch) pada layar sentuh atau klik mouse untuk memperbesar detail batas 5
-          dusun dan tata ruang desa.
+          <span id="lightboxCaption"
+            >Gunakan cubit (pinch) pada layar sentuh atau klik mouse untuk memperbesar detail batas
+            5 dusun dan tata ruang desa.</span
+          >
+          <a class="lightbox-download" id="lightboxDownload" hidden download>Unduh foto</a>
         </div>
       </div>
     </div>
 
     <script is:inline src="/js/main.js"></script>
     {
-      ['beranda', 'profil', 'informasi'].includes(activePage) && (
+      ['beranda', 'profil', 'informasi', 'galeri'].includes(activePage) && (
         <script is:inline src="/js/public.js"></script>
       )
     }

@@ -13,8 +13,9 @@ const COLUMNS: Record<ContentType, string[]> = {
     'placement',
     'filter_groups',
     'is_published',
+    'image',
   ],
-  officials: ['name', 'role', 'tier', 'unit', 'photo', 'sort_order'],
+  officials: ['name', 'role', 'tier', 'position', 'unit', 'photo', 'sort_order'],
   events: ['event_date', 'title', 'category', 'location', 'event_time', 'description'],
 };
 
@@ -51,6 +52,7 @@ function mapArticle(row: Row): Article {
     placement: row.placement === 'home' ? 'home' : 'info',
     filter_groups: parseFilterGroups(row.filter_groups),
     is_published: asNumber(row.is_published, 0),
+    image: asString(row.image),
     created_at: asString(row.created_at) ?? undefined,
     updated_at: asString(row.updated_at) ?? undefined,
   };
@@ -62,6 +64,7 @@ function mapOfficial(row: Row): Official {
     name: asString(row.name) ?? '',
     role: asString(row.role) ?? '',
     tier: asNumber(row.tier, 0),
+    position: asString(row.position) ?? '',
     unit: asString(row.unit),
     photo: asString(row.photo) ?? '',
     sort_order: asNumber(row.sort_order, 0),
@@ -88,13 +91,13 @@ export async function getPublicContent(db: D1Database): Promise<PublicContent> {
   const [articleResult, officialResult, eventResult] = await db.batch<Row>([
     db.prepare(
       `SELECT id, title, category, badge, excerpt, author, published_at, placement,
-              filter_groups, is_published
+              filter_groups, is_published, image
        FROM articles
        WHERE is_published = 1
        ORDER BY published_at DESC, id DESC`
     ),
     db.prepare(
-      `SELECT id, name, role, tier, unit, photo, sort_order
+      `SELECT id, name, role, tier, position, unit, photo, sort_order
        FROM officials
        ORDER BY tier ASC, sort_order ASC, id ASC`
     ),

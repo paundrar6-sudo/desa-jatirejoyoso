@@ -10,6 +10,12 @@
   "observability": {
     "enabled": true
   },
+  "kv_namespaces": [
+    {
+      "binding": "MEDIA",
+      "id": "a7d8c97757814727b4231e99f9557c41"
+    }
+  ],
   "d1_databases": [
     {
       "binding": "DB",

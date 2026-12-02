@@ -1,4 +1,6 @@
 import type { ContentType } from './types';
+import { isGalleryCategory } from './gallery';
+import { DUSUN_NAMES, ORG_POSITION_VALUES, orgPositionDef } from './org-positions';
 
 export class ValidationError extends Error {
   constructor(message: string) {
@@ -68,8 +70,7 @@ function readBoolean(value: unknown, field: string): number {
   throw new ValidationError(`${field} harus bernilai benar/salah.`);
 }
 
-function readFilterGroups(value: unknown): string[] {
-  if (value === undefined || value === null) return [];
+function readFilterGroups(value: unknown): string[] {  if (value === undefined || value === null) return [];
   if (!Array.isArray(value)) throw new ValidationError('filter_groups harus berupa array.');
   const groups: string[] = [];
   for (const item of value) {
@@ -80,6 +81,83 @@ function readFilterGroups(value: unknown): string[] {
     if (!groups.includes(item)) groups.push(item);
   }
   return groups;
+}
+
+function readArticleImage(value: unknown): string | null {
+  const path = readString(value, 'Foto sampul', { max: 300 });
+  if (!path) return null;
+  if (!path.startsWith('/media/articles/')) {
+    throw new ValidationError('Foto sampul harus berasal dari unggahan admin.');
+  }
+  return path;
+}
+
+export function validateGalleryInput(body: unknown): Record<string, unknown> {
+  const input = requireRecord(body);
+  const result: Record<string, unknown> = {};
+
+  result.title = readString(input.title, 'Judul foto', { required: true, max: 200 });
+  result.description = readString(input.description, 'Deskripsi', { max: 1000 });
+  result.taken_at = input.taken_at ? readDate(input.taken_at, 'Tanggal kegiatan') : null;
+  result.sort_order = readInteger(input.sort_order ?? 0, 'Urutan', {
+    min: 0,
+    max: 9999,
+    required: true,
+  });
+  result.is_published = readBoolean(input.is_published ?? false, 'Status terbit');
+
+  const category = readString(input.category, 'Kategori', { max: 50 });
+  if (category && !isGalleryCategory(category)) {
+    throw new ValidationError(`Kategori galeri tidak dikenal: ${category}.`);
+  }
+  if (result.is_published === 1 && !category) {
+    result.category = 'Lainnya';
+  } else {
+    result.category = category;
+  }
+
+  return result;
+}
+
+export function validateGalleryReorder(body: unknown): number[] {
+  const input = requireRecord(body);
+  const raw = input.order;
+  if (!Array.isArray(raw) || raw.length === 0) {
+    throw new ValidationError('Urutan (order) wajib berupa array id.');
+  }
+  if (raw.length > 2000) {
+    throw new ValidationError('Terlalu banyak item untuk diurutkan.');
+  }
+  const ids: number[] = [];
+  for (const item of raw) {
+    const id = typeof item === 'number' ? item : Number(item);
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new ValidationError('Urutan berisi id yang tidak valid.');
+    }
+    ids.push(id);
+  }
+  if (new Set(ids).size !== ids.length) {
+    throw new ValidationError('Urutan berisi id ganda.');
+  }
+  return ids;
+}
+
+export function validateGalleryUploadMeta(input: Record<string, unknown>): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+  const title = readString(input.title, 'Judul foto', { max: 200 });
+  result.title = title ?? 'Foto Kegiatan';
+  result.description = readString(input.description, 'Deskripsi', { max: 1000 });
+  result.taken_at = input.taken_at ? readDate(input.taken_at, 'Tanggal kegiatan') : null;
+
+  const category = readString(input.category, 'Kategori', { max: 50 });
+  if (category && !isGalleryCategory(category)) {
+    throw new ValidationError(`Kategori galeri tidak dikenal: ${category}.`);
+  }
+  result.category = category;
+  result.sort_order = 0;
+  result.is_published = 0;
+
+  return result;
 }
 
 export function validateArticleInput(
@@ -121,6 +199,9 @@ export function validateArticleInput(
   if (!partial || has('filter_groups')) {
     result.filter_groups = JSON.stringify(readFilterGroups(input.filter_groups));
   }
+  if (!partial || has('image')) {
+    result.image = readArticleImage(input.image);
+  }
 
   if (result.placement === 'home') {
     result.filter_groups = '[]';
@@ -143,12 +224,32 @@ export function validateOfficialInput(
   if (!partial || has('role')) {
     result.role = readString(input.role, 'Jabatan', { required: true, max: 100 });
   }
-  if (!partial || has('tier')) {
-    result.tier = readInteger(input.tier, 'Tier', { min: 1, max: 6, required: true });
+
+  const position = readString(input.position, 'Posisi', { required: true, max: 40 });
+  if (!position || !ORG_POSITION_VALUES.includes(position)) {
+    throw new ValidationError(
+      `Posisi "${position ?? ''}" tidak dikenal. Pilih salah satu posisi yang tersedia.`
+    );
   }
-  if (!partial || has('unit')) {
-    result.unit = readString(input.unit, 'Unit/Dusun', { max: 100 });
+  const definition = orgPositionDef(position)!;
+  result.position = position;
+  result.tier = definition.tier;
+
+  let unit = readString(input.unit, 'Unit/Dusun', { max: 100 });
+  if (position === 'kadus') {
+    if (!unit) {
+      throw new ValidationError('Kepala Dusun wajib memilih dusun.');
+    }
+    const match = DUSUN_NAMES.find((name) => name.toLowerCase() === unit!.toLowerCase());
+    if (!match) {
+      throw new ValidationError(`Dusun "${unit}" tidak dikenal. Pilih dusun dari daftar.`);
+    }
+    unit = match;
+  } else {
+    unit = null;
   }
+  result.unit = unit;
+
   if (!partial || has('photo')) {
     result.photo = readString(input.photo, 'Foto', { required: true, max: 300 });
   }

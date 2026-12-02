@@ -3,9 +3,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 const title = "Kontak & Lokasi";
 const activePage = "kontak";
+const description = "Kontak, alamat Balai Desa, dan jam pelayanan Desa Jatirejoyoso.";
 ---
 
-<BaseLayout title={title} activePage={activePage}>
+<BaseLayout title={title} activePage={activePage} description={description}>
 <section class="page-banner">
     <div class="container">
         <span class="banner-badge">Pusat Layanan Warga</span>
@@ -60,8 +61,8 @@ const activePage = "kontak";
                         <h4><i class="fa-solid fa-map-location-dot text-primary"></i> Peta Wilayah Jatirejoyoso</h4>
                         <span class="badge-pill-soft">Luas 302,9 ha</span>
                     </div>
-                    <div class="contact-map-img-wrap btn-zoom-map" data-image="/images/peta-desa.jpeg" data-title="Peta Wilayah Desa Jatirejoyoso, Kec. Kepanjen">
-                        <img src="/images/peta-desa.jpeg" alt="Peta Desa Jatirejoyoso" class="contact-map-img">
+                    <div class="contact-map-img-wrap btn-zoom-map" data-image="/images/peta-desa.jpg" data-title="Peta Wilayah Desa Jatirejoyoso, Kec. Kepanjen">
+                        <img src="/images/peta-desa.jpg" alt="Peta Desa Jatirejoyoso" class="contact-map-img">
                         <div class="contact-map-overlay">
                             <span class="zoom-pill"><i class="fa-solid fa-magnifying-glass-plus"></i> Klik Perbesar Peta</span>
                         </div>

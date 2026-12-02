@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { GALLERY_CATEGORIES } from '../lib/gallery';
+
+const title = "Galeri Foto Desa";
+const activePage = "galeri";
+const description =
+  "Galeri foto dokumentasi kegiatan masyarakat dan program Pemerintah Desa Jatirejoyoso.";
+---
+
+<BaseLayout title={title} activePage={activePage} description={description}>
+<section class="page-banner">
+    <div class="container">
+        <span class="banner-badge">Dokumentasi Kegiatan</span>
+        <h1 class="page-header-title">Galeri Foto Desa</h1>
+        <p class="page-header-subtitle">Kumpulan dokumentasi kegiatan warga, pembangunan, dan program Pemerintah Desa Jatirejoyoso.</p>
+    </div>
+</section>
+
+<section class="content-section">
+    <div class="container">
+        <section class="village-gallery-section" id="galeriFotoSection" aria-label="Galeri Foto Kegiatan Desa">
+            <div class="category-pills gallery-pills" id="galleryFilterPills">
+                <button class="pill active" data-gallery-filter="all">Semua</button>
+                {GALLERY_CATEGORIES.map((category) => (
+                    <button class="pill" data-gallery-filter={category}>{category}</button>
+                ))}
+            </div>
+
+            <div class="gallery-toolbar">
+                <input
+                    class="form-control gallery-search-input"
+                    id="gallerySearch"
+                    type="search"
+                    placeholder="Cari nama file foto..."
+                    aria-label="Cari nama file foto"
+                    autocomplete="off"
+                    maxlength="100"
+                />
+                <select
+                    class="form-control gallery-sort-select"
+                    id="gallerySort"
+                    aria-label="Urutkan foto berdasarkan waktu unggah"
+                >
+                    <option value="newest" selected>Terbaru ke Terlama</option>
+                    <option value="oldest">Terlama ke Terbaru</option>
+                </select>
+            </div>
+
+            <div class="gallery-grid" id="galleryGrid" aria-live="polite"></div>
+
+            <div class="gallery-footer">
+                <button class="gallery-load-more" id="galleryLoadMore" type="button" hidden>
+                    Muat Lebih Banyak
+                </button>
+                <p class="gallery-empty" id="galleryEmpty" hidden>Belum ada foto yang dipublikasikan.</p>
+            </div>
+        </section>
+    </div>
+</section>
+</BaseLayout>

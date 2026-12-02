@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 // Touch interaction tests terhadap PRODUKSI (mobile viewport via playwright.prod.config.ts)
 
@@ -65,9 +65,9 @@ test.describe('mobile sentuh - produksi', () => {
     await page.waitForSelector('[data-content-loaded="true"]', { timeout: 15000 });
 
     await expect(page.locator('#newsList .news-card-horizontal')).toHaveCount(4);
-    await page.locator('.category-pills .pill', { hasText: 'Kegiatan Warga' }).tap();
+    await page.locator('#newsFilterPills .pill', { hasText: 'Kegiatan Warga' }).tap();
     await expect(page.locator('#newsList .news-card-horizontal')).toHaveCount(2);
-    await page.locator('.category-pills .pill', { hasText: 'Bansos & Pertanian' }).tap();
+    await page.locator('#newsFilterPills .pill', { hasText: 'Bansos & Pertanian' }).tap();
     await expect(page.locator('.news-empty-state')).toBeVisible();
   });
 });

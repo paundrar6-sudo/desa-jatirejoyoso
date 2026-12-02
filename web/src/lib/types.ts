@@ -11,6 +11,7 @@ export interface Article {
   placement: 'home' | 'info';
   filter_groups: string[];
   is_published: number;
+  image: string | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -20,6 +21,7 @@ export interface Official {
   name: string;
   role: string;
   tier: number;
+  position: string;
   unit: string | null;
   photo: string;
   sort_order: number;
@@ -52,3 +54,25 @@ export interface AuthConfig {
 }
 
 export type ContentRecord = Article | Official | VillageEvent;
+
+export interface GalleryItem {
+  id: number;
+  title: string;
+  description: string | null;
+  category: string | null;
+  taken_at: string | null;
+  media_key: string;
+  download_key: string | null;
+  width: number | null;
+  height: number | null;
+  bytes: number | null;
+  sort_order: number;
+  is_published: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface GalleryListResponse {
+  items: GalleryItem[];
+  total: number;
+}

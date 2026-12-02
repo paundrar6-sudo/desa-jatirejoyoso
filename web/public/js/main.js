@@ -18,37 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ====================================================================
-    // 2. TACTILE CLICK / RIPPLE EFFECT UNTUK SEMUA TOMBOL INTERAKTIF
-    // ====================================================================
-    document.addEventListener('click', (e) => {
-        const targetBtn = e.target.closest('.btn, .pill, .slider-dot, .nav-link, .catalog-card, .stat-card');
-        if (!targetBtn) return;
-
-        // Efek ripple gelombang sentuh
-        const circle = document.createElement('span');
-        circle.classList.add('ripple-circle');
-
-        const rect = targetBtn.getBoundingClientRect();
-        const size = Math.max(rect.width, rect.height);
-        circle.style.width = circle.style.height = `${size}px`;
-
-        const x = e.clientX - rect.left - size / 2;
-        const y = e.clientY - rect.top - size / 2;
-        circle.style.left = `${x}px`;
-        circle.style.top = `${y}px`;
-
-        // Bersihkan ripple lama jika ada
-        const existingRipple = targetBtn.querySelector('.ripple-circle');
-        if (existingRipple) {
-            existingRipple.remove();
-        }
-
-        targetBtn.appendChild(circle);
-        setTimeout(() => circle.remove(), 650);
-    });
-
-    // ====================================================================
-    // 3. INTERAKSI AJUKAN SURAT MENUJU WHATSAPP ADMIN DESA
+    // 2. INTERAKSI AJUKAN SURAT MENUJU WHATSAPP ADMIN DESA
     // ====================================================================
     const waServiceBtns = document.querySelectorAll('.btn-ajukan-wa');
     waServiceBtns.forEach(btn => {
@@ -81,56 +51,44 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ====================================================================
-    // 5. ANIMASI BACKGROUND MULTI-SLIDE & CROSSFADE (BERANDA & TRANSISI)
+    // 5. ANIMASI BACKGROUND MULTI-SLIDE & CROSSFADE (SEMUA HALAMAN)
     // ====================================================================
-    const bgSlides = document.querySelectorAll('.bg-slide');
-    const sliderDots = document.querySelectorAll('.slider-dot');
-    const currentPage = document.body.getAttribute('data-page') || 'beranda';
-    
-    let currentSlideIndex = 0;
+    const bgSlides = Array.from(document.querySelectorAll('.bg-slide'));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const initialSlide = Math.max(0, bgSlides.findIndex((slide) => slide.classList.contains('active')));
+    let currentSlideIndex = initialSlide;
     let autoSlideInterval = null;
     const slideDuration = 6000;
 
-    const pageToSlideMap = {
-        'beranda': 0,
-        'profil': 1,
-        'informasi': 2,
-        'statistik': 0,
-        'layanan': 1,
-        'kontak': 2
-    };
+    function applySlideBackground(slide) {
+        if (!slide || slide.dataset.loaded === '1') return;
+        const url = slide.dataset.bg;
+        if (!url) return;
+        slide.style.backgroundImage = "url('" + url + "')";
+        slide.dataset.loaded = '1';
+    }
+
+    function preloadSlide(index) {
+        const slide = bgSlides[index];
+        if (!slide || !slide.dataset.bg || slide.dataset.preloaded === '1') return;
+        slide.dataset.preloaded = '1';
+        const img = new Image();
+        img.src = slide.dataset.bg;
+    }
 
     function switchSlide(targetIndex) {
-        if (!bgSlides || bgSlides.length === 0) return;
+        if (!bgSlides.length) return;
 
         currentSlideIndex = (targetIndex + bgSlides.length) % bgSlides.length;
 
         bgSlides.forEach((slide, idx) => {
-            if (idx === currentSlideIndex) {
-                slide.classList.add('active');
-            } else {
-                slide.classList.remove('active');
-            }
+            const isActive = idx === currentSlideIndex;
+            slide.classList.toggle('active', isActive);
+            if (isActive) applySlideBackground(slide);
         });
 
-        if (sliderDots && sliderDots.length > 0) {
-            sliderDots.forEach((dot, idx) => {
-                if (idx === currentSlideIndex) {
-                    dot.classList.add('active');
-                } else {
-                    dot.classList.remove('active');
-                }
-            });
-        }
-    }
-
-    function startAutoSlide() {
-        if (currentPage === 'beranda' && bgSlides.length > 1) {
-            stopAutoSlide();
-            autoSlideInterval = setInterval(() => {
-                switchSlide(currentSlideIndex + 1);
-            }, slideDuration);
-        }
+        preloadSlide((currentSlideIndex + 1) % bgSlides.length);
     }
 
     function stopAutoSlide() {
@@ -140,18 +98,34 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    if (pageToSlideMap.hasOwnProperty(currentPage)) {
-        switchSlide(pageToSlideMap[currentPage]);
+    function startAutoSlide() {
+        stopAutoSlide();
+        if (reducedMotion.matches || bgSlides.length < 2 || document.hidden) return;
+        autoSlideInterval = setInterval(() => {
+            switchSlide(currentSlideIndex + 1);
+        }, slideDuration);
     }
 
+    switchSlide(currentSlideIndex);
     startAutoSlide();
 
-    sliderDots.forEach((dot, index) => {
-        dot.addEventListener('click', () => {
-            switchSlide(index);
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            stopAutoSlide();
+        } else {
             startAutoSlide();
-        });
+        }
     });
+
+    if (typeof reducedMotion.addEventListener === 'function') {
+        reducedMotion.addEventListener('change', () => {
+            if (reducedMotion.matches) {
+                stopAutoSlide();
+            } else {
+                startAutoSlide();
+            }
+        });
+    }
 
     // ====================================================================
     // 6. STICKY NAVBAR & MOBILE NAVIGATION
@@ -163,7 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             header.classList.remove('scrolled');
         }
-    });
+    }, { passive: true });
 
     const mobileToggle = document.getElementById('mobileToggle');
     const mainNav = document.getElementById('mainNav');
@@ -187,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const navItems = mainNav.querySelectorAll('.nav-link');
         navItems.forEach(item => {
             item.addEventListener('click', () => {
-                if (window.innerWidth <= 768) {
+                if (window.innerWidth <= 1024) {
                     mainNav.classList.remove('show');
                     const spans = mobileToggle.querySelectorAll('span');
                     spans[0].style.transform = 'none';
@@ -293,11 +267,35 @@ const lightboxImg = document.getElementById('lightboxImg');
 const lightboxTitle = document.getElementById('lightboxTitle');
 const lightboxCloseBtn = document.getElementById('lightboxCloseBtn');
 const lightboxOverlay = document.getElementById('lightboxOverlay');
+const lightboxCaption = document.getElementById('lightboxCaption');
+const lightboxDownload = document.getElementById('lightboxDownload');
+const lightboxDefaultCaption = lightboxCaption ? lightboxCaption.textContent.trim() : '';
 
-function openLightbox(imgSrc, title = 'Peta Wilayah Desa Jatirejoyoso') {
+function openLightbox(imgSrc, title = 'Peta Wilayah Desa Jatirejoyoso', options = {}) {
     if (!lightboxModal || !lightboxImg) return;
     lightboxImg.src = imgSrc;
-    if (lightboxTitle) lightboxTitle.innerHTML = `<i class="fa-solid fa-map-location-dot"></i> ${title}`;
+    lightboxImg.alt = title;
+    if (lightboxTitle) {
+        const iconEl = document.createElement('i');
+        iconEl.className = options.icon || 'fa-solid fa-map-location-dot';
+        const label = document.createElement('span');
+        label.textContent = title;
+        lightboxTitle.replaceChildren(iconEl, document.createTextNode(' '), label);
+    }
+    if (lightboxCaption) {
+        lightboxCaption.textContent = options.caption || lightboxDefaultCaption;
+    }
+    if (lightboxDownload) {
+        if (options.downloadUrl) {
+            lightboxDownload.href = options.downloadUrl;
+            lightboxDownload.setAttribute('download', options.downloadName || '');
+            lightboxDownload.hidden = false;
+        } else {
+            lightboxDownload.hidden = true;
+            lightboxDownload.removeAttribute('href');
+            lightboxDownload.removeAttribute('download');
+        }
+    }
     lightboxModal.classList.add('active');
     document.body.style.overflow = 'hidden'; // Kunci scroll halaman saat modal aktif
 }

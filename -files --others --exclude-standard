@@ -1,0 +1,82 @@
+warning: in the working copy of 'app/__init__.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/routes.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/static/foto/aparatur-pria.svg', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/static/foto/aparatur-wanita.svg', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/static/foto/kades.svg', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/static/foto/kasun.svg', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/static/foto/sekdes.svg', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/static/foto/staff.svg', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/static/images/bg-desa-1.svg', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/static/images/bg-desa-2.svg', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/static/images/bg-desa-3.svg', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/static/videos/README.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/static/videos/video-thumbnail.svg', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/templates/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'config.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'requirements.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/astro.config.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/db/schema.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/db/seed.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/docs/backup.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/docs/security.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/playwright.config.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/public/css/app.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/public/js/admin.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/public/js/public.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/src/env.d.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/src/layouts/BaseLayout.astro', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/src/lib/repositories/content.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/src/lib/types.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/src/lib/validation.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/src/pages/admin.astro', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/src/pages/api/admin/content.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/src/pages/index.astro', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/src/pages/informasi.astro', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/src/pages/kontak.astro', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/src/pages/layanan.astro', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/src/pages/profil.astro', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/src/pages/statistik.astro', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/tests/e2e/public.spec.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/tests/e2e/touch.spec.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'web/wrangler.jsonc', LF will be replaced by CRLF the next time Git touches it
+ web/.gitignore                      |    1 [32m+[m
+ web/README.md                       |   42 [32m+[m[31m-[m
+ web/astro.config.mjs                |    1 [32m+[m
+ web/db/schema.sql                   |   33 [32m+[m
+ web/db/seed.sql                     |   30 [32m+[m[31m-[m
+ web/docs/backup.md                  |   52 [32m++[m
+ web/docs/security.md                |   15 [32m+[m[31m-[m
+ web/package.json                    |    6 [32m+[m[31m-[m
+ web/playwright.config.ts            |    8 [32m+[m[31m-[m
+ web/public/css/app.css              |  627 [32m++++++++++++[m[31m-[m
+ web/public/css/style.css            | 1675 [32m++++++++++++[m[31m-----------------------[m
+ web/public/foto/Peta desa.jpeg      |  Bin [31m184920[m -> [32m0[m bytes
+ web/public/images/bg-desa-1.svg     |   63 [31m--[m
+ web/public/images/bg-desa-2.svg     |   64 [31m--[m
+ web/public/images/bg-desa-3.svg     |   39 [31m-[m
+ web/public/images/peta-desa.jpeg    |  Bin [31m184920[m -> [32m0[m bytes
+ web/public/js/admin.js              | 1114 [32m++++++++++++++++++++++[m[31m-[m
+ web/public/js/main.js               |  156 [32m++[m[31m--[m
+ web/public/js/public.js             |  857 [32m+++++++++++++++++[m[31m-[m
+ web/src/env.d.ts                    |    1 [32m+[m
+ web/src/layouts/BaseLayout.astro    |  169 [32m+++[m[31m-[m
+ web/src/lib/repositories/content.ts |    9 [32m+[m[31m-[m
+ web/src/lib/types.ts                |   24 [32m+[m
+ web/src/lib/validation.ts           |  113 [32m++[m[31m-[m
+ web/src/pages/admin.astro           |  268 [32m+++++[m[31m-[m
+ web/src/pages/api/admin/content.ts  |   87 [32m+[m[31m-[m
+ web/src/pages/index.astro           |   22 [32m+[m[31m-[m
+ web/src/pages/informasi.astro       |   79 [32m+[m[31m-[m
+ web/src/pages/kontak.astro          |    7 [32m+[m[31m-[m
+ web/src/pages/layanan.astro         |    3 [32m+[m[31m-[m
+ web/src/pages/profil.astro          |   47 [32m+[m[31m-[m
+ web/src/pages/statistik.astro       |  466 [32m+[m[31m---------[m
+ web/tests/e2e/admin.spec.ts         |  347 [32m+++++++[m[31m-[m
+ web/tests/e2e/public.spec.ts        |  127 [32m++[m[31m-[m
+ web/tests/e2e/touch.spec.ts         |    6 [32m+[m[31m-[m
+ web/wrangler.jsonc                  |    6 [32m+[m
+ 36 files changed, 4448 insertions(+), 2116 deletions(-)

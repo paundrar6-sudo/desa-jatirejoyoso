@@ -4,6 +4,8 @@
 
 - **D1 Time Travel** aktif otomatis untuk database produksi (Free plan: riwayat 7 hari).
 - Time Travel **bukan pengganti export**. Export SQL tetap wajib dilakukan rutin dan sebelum perubahan besar.
+- **D1 Time Travel dan export TIDAK menyertakan file media KV** (foto galeri, foto aparatur, sampul berita).
+  Backup media dilakukan terpisah dengan `npm run media:backup` (lihat bagian bawah).
 - Semua perintah di bawah dijalankan dari folder `web/` dengan `wrangler` yang sudah login ke akun Cloudflare.
 
 ## Checklist Sebelum Perubahan Berisiko
@@ -37,6 +39,56 @@ Lakukan sebelum: migrasi skema, update konten massal, delete massal, atau deploy
    ```
 
 4. Pastikan `version: production` pada output (Time Travel hanya aktif untuk versi produksi).
+
+5. Backup media KV (lihat bagian "Backup Media KV" di bawah) — export SQL tidak menyertakan foto.
+
+## Backup Media KV (Wajib Terpisah)
+
+File foto tersimpan di namespace KV `MEDIA`, bukan di D1. Setiap backup D1 harus
+disertai backup media agar pasangan data-metadata tetap sinkron.
+
+```bash
+# Remote (produksi) -> backup/media-remote-YYYY-MM-DD/
+npm run media:backup
+
+# Lokal (dev) -> backup/media-local-YYYY-MM-DD/
+npm run media:backup -- --local
+
+# Folder kustom
+npm run media:backup -- --out D:\backup\media-20261125
+```
+
+Output: satu folder berisi semua file foto + `manifest.json` (pemetaan `key` -> nama file).
+Simpan folder ini bersama export SQL pada periode yang sama.
+
+### Audit Konsistensi Media
+
+Jalankan setelah backup, atau kapan pun curiga ada file yatim:
+
+```bash
+npm run media:audit            # remote
+npm run media:audit -- --local # lokal
+```
+
+Skrip ini memeriksa: (1) baris `media_objects` tanpa file KV, (2) file KV tanpa baris registry,
+(3) foto galeri yang tidak direferensikan tabel mana pun.
+
+## Restore Media
+
+1. Restore D1 dulu (Time Travel atau file SQL) agar tabel `media_objects` dan `gallery` konsisten.
+2. Restore file KV dari folder backup media dengan membandingkan `manifest.json`:
+
+   - Key yang ada di manifest tapi hilang di KV -> upload ulang file:
+     ```bash
+     npx wrangler kv key put --binding MEDIA --remote "<key>" --path "<file>"
+     ```
+   - Key yang ada di KV tapi tidak ada di D1 (registry) -> jalankan `npm run media:audit`
+     lalu hapus manual:
+     ```bash
+     npx wrangler kv key delete --binding MEDIA --remote "<key>"
+     ```
+
+3. Jalankan `npm run media:audit` sampai bersih.
 
 ## Export Rutin
 

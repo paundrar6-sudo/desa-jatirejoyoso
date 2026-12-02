@@ -3,13 +3,23 @@
 ## Ringkasan Kontrol
 
 - Endpoint admin berada di `/api/admin/*`, dilindungi sesi cookie HttpOnly.
-- Password tidak pernah disimpan dalam bentuk teks; disimpan sebagai hash PBKDF2-SHA256 (210.000 iterasi, salt 16 byte).
+- Password tidak pernah disimpan dalam bentuk teks; disimpan sebagai hash PBKDF2-SHA256 (100.000 iterasi, salt 16 byte).
 - Sesi menggunakan token HMAC-SHA256 berisi payload `{ sub, iat, exp }`, masa berlaku 8 jam.
 - Cookie sesi: `HttpOnly`, `SameSite=Strict`, `Secure` (HTTPS), `Path=/`.
 - CSRF: double-submit cookie (`csrf_token`) + header `X-CSRF-Token`, plus pemeriksaan `Origin`.
 - Rate limit login: 5 percobaan gagal per 15 menit per IP, lalu lockout 15 menit.
 - IP pengguna tidak disimpan mentah; hanya disimpan sebagai hash SHA-256 (`ip_hash`).
 - Semua konten admin divalidasi server-side; output publik dirender dengan `textContent` (bukan `innerHTML`) untuk konten dinamis.
+
+## Keamanan Media (KV)
+
+- Upload hanya lewat `/api/admin/media` (sesi + CSRF + same-origin), maksimal 8 MB per gambar, 20 MB per request.
+- Tipe file diverifikasi **magic bytes** (JPEG `FF D8 FF`, PNG, WebP), bukan sekadar MIME/ekstensi. SVG ditolak (vektor XSS).
+- Semua file disimpan dengan `content-type` eksplisit + header `X-Content-Type-Options: nosniff` saat disajikan dari `/media/*`.
+- Nama file unduhan disanitasi ke ASCII dan `Content-Disposition: attachment` dipaksa saat `?download=1`.
+- Path media berformat `/media/<scope>/<uuid>.<ext>` — UUID v4 tidak dapat ditebak; draft galeri tetap bisa diakses langsung siapa pun yang punya URL (keputusan desain yang diterima; URL hanya dibagikan admin).
+- Kuota penyimpanan: peringatan pada 80% (853 MB) dan **penolakan unggahan** (HTTP 507) pada 92% (983 MB) dari batas 1 GB KV Free.
+- Foto dikompresi di browser admin sebelum dikirim (WebP display + JPEG download untuk galeri), menghemat kuota dan bandwidth.
 
 ## Secret yang Wajib Disetel di Produksi
 
@@ -33,7 +43,8 @@ Jika salah satu tidak disetel atau terlalu pendek, API admin akan mengembalikan 
 - **Kuota write D1 Free (100k/hari)** bisa habis jika rate limit diserang massal; pada kondisi itu login bisa gagal karena tabel `login_attempts` tidak dapat ditulis.
 - **Satu password, satu admin**: tidak ada multi-user, role, reset password, atau audit log. Jika password bocor, ganti secret `ADMIN_PASSWORD_HASH` segera.
 - **Lockout bersifat global per IP-hash**: pengguna yang berbagi IP publik dapat saling memicu lockout.
-- PBKDF2 dengan 210k iterasi tetap memakan CPU; Worker Free memiliki batas CPU 10ms per request. Jika login terasa lambat atau gagal karena CPU limit, turunkan iterasi (mis. 100k) dan perbarui hash.
+- PBKDF2 dengan 100k iterasi tetap memakan CPU; Worker Free memiliki batas CPU 10ms per request. Jika login terasa lambat atau gagal karena CPU limit, turunkan iterasi (mis. 100k) dan perbarui hash.
+- **Batas runtime Workers: iterasi PBKDF2 maksimal 100.000.** Hash dengan iterasi >100k membuat login gagal HTTP 500 (`NotSupportedError`). Selalu generate hash dengan `node scripts/hash-password.mjs` (sudah 100k). Catatan: workerd lokal (wrangler dev) menerima iterasi >100k, sehingga hash salah tidak ketahuan saat dev — verifikasi selalu di staging/produksi.
 
 ## Rekomendasi Operasional
 

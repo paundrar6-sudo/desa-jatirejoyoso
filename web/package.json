@@ -9,8 +9,12 @@
     "preview": "astro preview",
     "check": "astro check",
     "test:e2e": "playwright test",
+    "pretest:e2e": "node scripts/pretest-e2e.mjs",
     "db:local": "wrangler d1 execute DB --local --file=./db/schema.sql",
-    "db:seed": "wrangler d1 execute DB --local --file=./db/seed.sql"
+    "db:seed": "wrangler d1 execute DB --local --file=./db/seed.sql",
+    "media:audit": "node scripts/media-audit.mjs",
+    "media:backup": "node scripts/backup-media.mjs",
+    "foto:compress": "node scripts/compress-foto-desa.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",
